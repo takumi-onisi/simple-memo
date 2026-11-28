@@ -1,0 +1,96 @@
+* {
+  color: #0c0c0c;
+  font-size: 24px;
+  margin: 0;
+}
+
+body {
+  background-color: #ececec;
+}
+
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7em;
+  max-width: 960px;
+  margin: 0 auto;
+  box-shadow: 0px 0px 4px 0px #838383;
+  border-radius: 3px;
+  padding: 18px;
+  background-color: #fff;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+}
+
+h1 {
+  font-size: 30px;
+}
+
+h2 {
+  font-weight: normal;
+}
+
+a {
+  align-self: flex-start;
+  text-decoration: none;
+}
+
+a:visite {
+  color: inherit;
+}
+
+input[readonly],
+textarea[readonly] {
+  border-style: none;
+  font-weight: bold;
+}
+
+.uderline {
+  text-decoration: underline;
+}
+
+.caution {
+  color: rgb(255, 32, 32);
+}
+
+.logo {
+  font-size: 28px;
+}
+
+.memo {
+  font-size: 30px;
+  font-weight: bold;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+}
+
+.button_area {
+  display: flex;
+  gap: 0.5em;
+}
+
+.button {
+  flex: 0 0 auto;
+  box-shadow: 0px 0px 4px 0px #cfcfcf;
+  border-radius: 5px;
+  border: solid 1px #0c0c0c;
+  padding: 2px 6px;
+  background-color: rgb(240, 240, 240);
+  color: #0c0c0c;
+}
+
+

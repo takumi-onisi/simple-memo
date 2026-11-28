@@ -1,0 +1,12 @@
+<a href="/">&lt; <span class="uderline">戻る</span></a>
+<div class="container">
+  <input type="text" value="<%= h @memo['title'] %>" readonly>
+  <textarea type="text" rows="5" readonly><%= h @memo['body'] %></textarea>
+</div>
+<div class="button_area">
+    <a href="/memos/<%= @memo['id'] %>/edit" class="button">更新</a>
+    <form action="/memos/<%= @memo['id'] %>" method="post">
+        <input type="hidden" name="_method" value="delete">
+        <input type="submit" value="削除" class="button">
+    </form>
+</div>

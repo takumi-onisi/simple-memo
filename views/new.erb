@@ -1,0 +1,14 @@
+<a href="/">&lt; <span class="uderline">戻る</span></a>
+<form action="/memos" method="post">
+    <div class="container">
+        <label for="title">タイトル</label>
+        <input type="text" id="title" name="title">
+    </div>
+    <div class="container">
+        <label for="body">本文</label>
+        <textarea type="text" id="body" name="body" rows="5"><%= h session.delete(:memo_body) %></textarea>
+    </div>
+    <div class="button_area">
+        <input type="submit" value="保存">
+    </div>
+</form>
