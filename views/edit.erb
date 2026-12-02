@@ -1,0 +1,15 @@
+<div><a href="/memos/<%= @memo['id'] %>">&lt; <span class="uderline">戻る</span></a></div>
+<form action="/memos/<%= @memo['id'] %>" method="post">
+    <div class="container">
+        <label for="title">タイトル</label>
+        <input type="text" id="title" name="title" value="<%= h @memo['title'] %>">
+    </div>
+    <div class="container">
+        <label for="body">本文</label>
+        <textarea type="text" id="body" name="body" rows="5"><%= h (session[:memo_body] ? session.delete(:memo_body) : @memo['body']) %></textarea>
+    </div>
+    <div class="button_area">
+        <input type="hidden" name="_method" value="patch">
+        <input type="submit" value="更新">
+    </div>
+</form>

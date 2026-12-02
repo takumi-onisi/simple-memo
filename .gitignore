@@ -1,0 +1,8 @@
+# Ruby LSP
+.ruby-lsp/
+
+# Memo data
+/data/*.json
+
+# Log files
+/log/*.log
