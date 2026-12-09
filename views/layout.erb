@@ -11,10 +11,10 @@
         <header><a href="/" class="logo">Simple Memo</a></header>
         <main>
             <% if @title %>
-            <h1><%= @title %></h1>
+              <h1><%= @title %></h1>
             <% end %>
             <% if session[:flash_message] %>
-            <p><%= session.delete(:flash_message) %></p>
+              <p><%= session.delete(:flash_message) %></p>
             <% end %>
             <%= yield %>
         </main>

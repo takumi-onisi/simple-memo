@@ -8,9 +8,9 @@
   <h2>メモ一覧</h2>
   <ul>
     <% @memos.each do |memo| %>
-    <li>
-        <a href="/memos/<%= memo['id'] %>" class="uderline"><%= h memo['title'] %></a>
-    </li>
+      <li>
+          <a href="/memos/<%= memo['id'] %>" class="uderline"><%= h memo['title'] %></a>
+      </li>
     <% end %>
   </ul>
 </div>
