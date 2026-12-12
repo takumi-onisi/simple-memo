@@ -71,6 +71,7 @@ end
 def update_memo(id, title, body)
   @memos = load_memos
   @target_memo = @memo = find_memo(id, @memos)
+  halt status 404 if @target_memo.nil?
   @target_memo['title'] = title
   @target_memo['body'] = body
   write_memos(@memos)
