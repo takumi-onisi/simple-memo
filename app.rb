@@ -2,6 +2,7 @@
 
 require 'sinatra'
 require 'json'
+require 'securerandom'
 JSON_PATH = File.expand_path('data/memos.json', __dir__)
 File.write(JSON_PATH, JSON.generate([])) if !File.exist?(JSON_PATH)
 class JsonReadError < StandardError; end
@@ -47,12 +48,6 @@ rescue StandardError
   raise JsonWriteError, 'jsonへの書き込みに失敗しました'
 end
 
-def generate_new_id(memos)
-  return 1 if memos.empty?
-
-  memos.map { |memo| memo['id'] }.max + 1
-end
-
 def find_memo(id, memos = load_memos)
   memos.find { |memo| memo['id'].to_s.eql?(id) }
 end
@@ -60,7 +55,7 @@ end
 def create_memo(title, body)
   memos = load_memos
   new_memo = {
-    'id': generate_new_id(memos),
+    'id': SecureRandom.uuid,
     'title': title,
     'body': body
   }
