@@ -40,9 +40,9 @@ rescue StandardError
   raise JsonReadError, 'jsonの読み込みに失敗しました'
 end
 
-def write_memos(menos)
+def write_memos(memos)
   File.open(JSON_PATH, 'w') do |file|
-    JSON.dump(menos, file)
+    JSON.dump(memos, file)
   end
 rescue StandardError
   raise JsonWriteError, 'jsonへの書き込みに失敗しました'
