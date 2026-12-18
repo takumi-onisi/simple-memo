@@ -2,7 +2,7 @@
 .ruby-lsp/
 
 # Memo data
-/data/*.json
+.env
 
 # Log files
 /log/*.log
