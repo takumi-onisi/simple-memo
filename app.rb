@@ -1,17 +1,16 @@
 # frozen_string_literal: true
 
 require 'sinatra'
-require 'json'
+require 'pg'
 require 'securerandom'
-JSON_PATH = File.expand_path('data/memos.json', __dir__)
-File.write(JSON_PATH, JSON.generate([])) if !File.exist?(JSON_PATH)
-class JsonReadError < StandardError; end
-class JsonWriteError < StandardError; end
+class DatabaseError < StandardError; end
 LOGGER = Logger.new(
   'log/error.log',
   3,
   10 * 1024 * 1024
 )
+DB_INFO = IO.readlines('.env').reject { |line| line.strip.empty? || line.start_with?('#') }.map { |line| line.strip.split('=', 2) }.to_h
+CONN = PG.connect(host: DB_INFO['DB_HOST'], port: DB_INFO['DB_PORT'], dbname: DB_INFO['DB_NAME'], user: DB_INFO['DB_USER'], password: DB_INFO['DB_PASSWORD'])
 
 configure do
   enable :sessions
@@ -34,51 +33,44 @@ def validate_title_existence
   redirect back
 end
 
-def load_memos
-  JSON.load_file(JSON_PATH)
-rescue StandardError
-  raise JsonReadError, 'jsonの読み込みに失敗しました'
+def select_all_memos
+  CONN.exec('SELECT * FROM memos')
+rescue PG::Error => e
+  logger.error(e.message)
+  raise DatabaseError, 'メモの読み込みに失敗しました'
 end
 
-def write_memos(memos)
-  File.open(JSON_PATH, 'w') do |file|
-    JSON.dump(memos, file)
-  end
-rescue StandardError
-  raise JsonWriteError, 'jsonへの書き込みに失敗しました'
-end
-
-def find_memo(id, memos = load_memos)
-  memos.find { |memo| memo['id'].to_s.eql?(id) }
+def find_memo(id)
+  CONN.exec_params('SELECT * FROM memos where id = $1', [id]).first
+rescue PG::Error => e
+  logger.error(e.message)
+  raise DatabaseError, 'メモの読み込みに失敗しました'
 end
 
 def create_memo(title, body)
-  memos = load_memos
-  new_memo = {
-    'id': SecureRandom.uuid,
-    'title': title,
-    'body': body
-  }
-  memos.append(new_memo)
-  write_memos(memos)
+  CONN.exec_params('INSERT INTO memos (id, title, body) VALUES ($1, $2, $3)', [SecureRandom.uuid, title, body])
+rescue PG::Error => e
+  logger.error(e.message)
+  raise DatabaseError, 'メモの保存に失敗しました'
 end
 
 def update_memo(id, title, body)
-  @memos = load_memos
-  @target_memo = @memo = find_memo(id, @memos)
-  halt status 404 if @target_memo.nil?
-  @target_memo['title'] = title
-  @target_memo['body'] = body
-  write_memos(@memos)
+  CONN.exec_params('UPDATE memos SET title = $1, body = $2 WHERE id = $3', [title, body, id]).cmd_tuples
+rescue PG::Error => e
+  logger.error(e.message)
+  raise DatabaseError, 'メモの更新に失敗しました'
 end
 
 def delete_memo(id)
-  load_memos.delete_if { |memo| memo['id'].to_s.eql?(id) }.then { |memos| write_memos(memos) }
+  CONN.exec_params('DELETE FROM memos WHERE id = $1', [id]).cmd_tuples
+rescue PG::Error => e
+  logger.error(e.message)
+  raise DatabaseError, 'メモの更新に失敗しました'
 end
 
 get '/' do
   @title = 'メモを管理'
-  @memos = load_memos
+  @memos = select_all_memos
   erb :index
 end
 
@@ -104,12 +96,14 @@ end
 patch '/memos/:id' do
   validate_title_existence
 
-  update_memo(params['id'], params['title'], params['body'])
+  result = update_memo(params['id'], params['title'], params['body'])
+  halt status 404 if result.eql?(0)
   redirect to('/')
 end
 
 delete '/memos/:id' do
-  delete_memo(params['id'])
+  result = delete_memo(params['id'])
+  halt status 404 if result.eql?(0)
   redirect to('/')
 end
 
@@ -126,17 +120,10 @@ not_found do
   erb :error
 end
 
-error JsonReadError do
+error DatabaseError do
   logger.error env['sinatra.error'].full_message
   @error_status = '500'
-  @error_message = 'メモの取得に失敗しました。'
-  erb :error
-end
-
-error JsonWriteError do
-  logger.error env['sinatra.error'].full_message
-  @error_status = '500'
-  @error_message = 'メモの保存に失敗しました。'
+  @error_message = env['sinatra.error'].message
   erb :error
 end
 
